@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@fontsource/space-grotesk": "^6.0.0",
-    "@tauri-apps/api": "~2.12.5",
+    "@tauri-apps/api": "~2.13.0",
     "@tauri-apps/plugin-dialog": "^2.0.0",
     "bcryptjs": "^3.0.3",
     "cron-parser": "^5.10.7",
