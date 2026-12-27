@@ -22,7 +22,7 @@
     "exceljs": "^4.4.0",
     "fflate": "^0.8.4",
     "js-beautify": "^2.0.3",
-    "lucide-react": "^0.468.0",
+    "lucide-react": "^1.96.0",
     "mp4-muxer": "^5.2.2",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
