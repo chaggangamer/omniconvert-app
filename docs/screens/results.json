@@ -1,0 +1,157 @@
+[
+  {
+    "name": "mobile: home renders the drop zone",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile: no console errors on load",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile: keyboard reaches the skip link first",
+    "ok": true,
+    "detail": "skip-link"
+  },
+  {
+    "name": "mobile: Ctrl+K opens the palette and opens a tool",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile: json-format runs live",
+    "ok": true,
+    "detail": "{\n  \"b\": 1,\n  \"a\": 2\n}\n"
+  },
+  {
+    "name": "mobile: theme toggles",
+    "ok": true,
+    "detail": "data-theme=dark"
+  },
+  {
+    "name": "mobile: Hindi applies",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile: palette routes to hash-file",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile: palette routes to pdf-merge",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile: palette routes to zip-create",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile: palette routes to timestamp",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile: palette routes to regex-test",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile: dropped PNG routes to a tool page",
+    "ok": true,
+    "detail": "/tool/image-crop"
+  },
+  {
+    "name": "desktop: home renders the drop zone",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop: no console errors on load",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop: keyboard reaches the skip link first",
+    "ok": true,
+    "detail": "skip-link"
+  },
+  {
+    "name": "desktop: Ctrl+K opens the palette and opens a tool",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop: json-format runs live",
+    "ok": true,
+    "detail": "{\n  \"b\": 1,\n  \"a\": 2\n}\n"
+  },
+  {
+    "name": "desktop: theme toggles",
+    "ok": true,
+    "detail": "data-theme=dark"
+  },
+  {
+    "name": "desktop: Hindi applies",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop: palette routes to hash-file",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop: palette routes to pdf-merge",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop: palette routes to zip-create",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop: palette routes to timestamp",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop: palette routes to regex-test",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop: dropped PNG routes to a tool page",
+    "ok": true,
+    "detail": "/tool/image-crop"
+  },
+  {
+    "name": "hash: progress indicator appears",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "hash: cancel shows the stopped state",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "hash: completes with a digest",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "offline: service worker installs",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "offline: reload renders the shell",
+    "ok": true,
+    "detail": ""
+  }
+]

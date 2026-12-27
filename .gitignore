@@ -1,0 +1,24 @@
+/node_modules/
+/dist/
+/src-tauri/target/
+/src-tauri/gen/schemas/
+/installers/
+*.tsbuildinfo
+*.log
+.DS_Store
+Thumbs.db
+
+/dist-phone/
+
+/.build/
+devomniconvert-target/
+
+# failed-run logs pulled with gh run view --log-failed (never committed)
+/ci-logs/
+
+# OCR assets served from vite's publicDir (brand/), copied by scripts/copy-ocr-assets.mjs; fully generated, the tracked language data lives in public/ocr
+brand/ocr/
+
+# pdf.js worker copied by the same script (generated; source is pdfjs-dist in node_modules)
+brand/pdfjs/
+release-local/

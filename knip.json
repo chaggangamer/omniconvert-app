@@ -1,0 +1,15 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "index.html",
+    "src/main.tsx",
+    "scripts/*.mjs",
+    "tests/**/*.mjs",
+    "tests/*.mjs",
+    "vite.config.ts",
+    "brand/sw.js"
+  ],
+  "project": ["src/**", "scripts/**", "tests/**", "shared/**", "brand/sw.js"],
+  "ignore": ["src/vite-env.d.ts"],
+  "ignoreDependencies": ["@types/js-beautify"]
+}

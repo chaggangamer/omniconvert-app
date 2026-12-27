@@ -1,0 +1,58 @@
+name: Security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Mondays 03:17 UTC: advisory data changes even when the code does not.
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  npm-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Fail on unwaived high or critical npm advisories
+        # Narrow waiver list with evidence in the script and docs/CLEANUP.md
+        # B6: the waived packages do not ship in the web build; a new advisory
+        # id on the same packages still fails.
+        run: node scripts/npm-audit-gate.mjs
+      # The full npm audit JSON is printed to the job log by the gate; no
+      # artifact upload here — the Actions artifact storage quota is shared
+      # account-wide and uploads fail when it is full.
+
+  cargo-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # cargo-audit is a CI-only tool, so it is installed from crates.io here
+      # instead of adding a third-party action or a project dependency.
+      - name: Install cargo-audit
+        run: cargo install cargo-audit --locked
+      # Findings must report without blocking the pipeline; the full output is
+      # in the job log (no artifact upload: the Actions artifact storage quota
+      # is shared account-wide and uploads fail when it is full).
+      - name: Audit the Rust dependencies
+        working-directory: src-tauri
+        continue-on-error: true
+        run: cargo audit 2>&1 | tee cargo-audit.txt

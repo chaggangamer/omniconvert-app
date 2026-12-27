@@ -1,0 +1,99 @@
+/* OmniConvert design tokens — Neubrutalism (Phase 4).
+   Flat colours, 3-4px black borders, hard offset shadows without blur,
+   sharp corners. Dark theme: paper text on near-black, colour for emphasis.
+   Every variable name from the previous system is kept so the components
+   restyle without structural edits. */
+:root {
+  font-family: "Space Grotesk", "Nirmala UI", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --text-small: .875rem;
+  --text-body: 1rem;
+  --text-title: clamp(1.75rem, 4vw, 2.25rem);
+  --radius: 0px;
+  --border: 3px;
+  --border-strong: 4px;
+  --motion: 140ms;
+  --target: 32px;
+  /* Palette (owner-specified) */
+  --yellow: #FFEB3B;
+  --red: #FF5252;
+  --blue: #2196F3;
+  --green: #4CAF50;
+  --orange: #FF9800;
+  --paper: #FFFBEB;
+  --ink: #0A0A0A;
+  /* Core mapping. On the dark background a black border disappears, so
+     borders use paper (light) and shadows pure black against lifted
+     surfaces — both stay clearly visible. */
+  --background: #121212;
+  --sidebar: #0A0A0A;
+  --surface: #232323;
+  --field: #1C1C1C;
+  --hover: #2E2E2E;
+  --line: #FFFBEB;
+  --line-strong: #FFFBEB;
+  --text: #FFFBEB;
+  --muted: #C9C4B4;
+  --accent: var(--yellow);
+  --accent-hover: #FFF176;
+  --accent-text: #FFEB3B;
+  --accent-soft: #2B2A14;
+  --accent-line: #FFFBEB;
+  --on-accent: #0A0A0A;
+  --focus: #2196F3;
+  --positive: #4CAF50;
+  --positive-bg: #14301A;
+  --danger: #FF5252;
+  --danger-bg: #331414;
+  --warn: #FF9800;
+  --warn-bg: #33240E;
+  /* Neubrutalism primitives: hard borders, offset shadows, no blur */
+  --shadow-offset: 4px 4px 0 0;
+  --shadow-offset-strong: 6px 6px 0 0;
+  --shadow-color: #000000;
+}
+
+/* Light theme kept for the existing toggle: paper background, black borders. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #FFFBEB;
+  --sidebar: #F5EFDC;
+  --surface: #FFFDF5;
+  --field: #FFFDF5;
+  --hover: #F3ECCE;
+  --line: #0A0A0A;
+  --line-strong: #0A0A0A;
+  --text: #0A0A0A;
+  --muted: #4A4638;
+  --accent: #FFEB3B;
+  --accent-hover: #FFF176;
+  --accent-text: #8A7A00;
+  --accent-soft: #FFF9C4;
+  --accent-line: #0A0A0A;
+  --on-accent: #0A0A0A;
+  --focus: #2196F3;
+  --positive: #2E7D32;
+  --positive-bg: #E8F5E9;
+  --danger: #C62828;
+  --danger-bg: #FFEBEE;
+  --warn: #E65100;
+  --warn-bg: #FFF3E0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion: 0ms; }
+}
+
+/* Dark is the default theme per the design spec; light is available through
+   the header toggle (data-theme="light"). No system auto-flip. */

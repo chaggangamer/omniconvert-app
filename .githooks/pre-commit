@@ -1,0 +1,6 @@
+#!/bin/sh
+# Blocks commits while typecheck or unit tests are red.
+echo "pre-commit: typecheck"
+npm run typecheck || exit 1
+echo "pre-commit: unit tests"
+npm run test:unit || exit 1
