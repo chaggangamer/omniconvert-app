@@ -4,7 +4,17 @@
    backdrop panel) — cards and lists use translucent fills without blur so
    scrolling stays smooth on cheap phones. */
 
-.shell { min-height: 100vh; display: flex; flex-direction: column; }
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  /* Notches and gesture bars: keep content off the system edges when the
+     viewport extends under them (viewport-fit=cover). */
+  padding-top: env(safe-area-inset-top);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+}
 
 .visually-hidden {
   position: absolute; left: 0; top: 0; width: 1px; height: 1px; margin: -1px; padding: 0;
