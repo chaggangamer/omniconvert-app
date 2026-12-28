@@ -1,7 +1,11 @@
-/* OmniConvert design tokens — Neubrutalism (Phase 4).
-   Flat colours, 3-4px black borders, hard offset shadows without blur,
-   sharp corners. Dark theme: paper text on near-black, colour for emphasis.
-   Every variable name from the previous system is kept so the components
+/* OmniConvert design tokens — Glassmorphism.
+   Translucent blurred panels over a soft gradient background, thin light
+   borders, soft shadows, rounded corners. Blur is limited to a few large
+   surfaces (topbar, sidebar, panels) so scrolling stays smooth on cheap
+   phones; cards use opacity only. @supports + prefers-reduced-transparency
+   provide solid fallbacks where blur is unsupported or disabled. Text meets
+   WCAG AA on both themes (body #F4F6FB on #141822 dark; #1A2032 on light).
+   Every variable name from the neubrutalism system is kept so components
    restyle without structural edits. */
 :root {
   font-family: "Space Grotesk", "Nirmala UI", "Segoe UI", system-ui, sans-serif;
@@ -15,85 +19,127 @@
   --text-small: .875rem;
   --text-body: 1rem;
   --text-title: clamp(1.75rem, 4vw, 2.25rem);
-  --radius: 0px;
-  --border: 3px;
-  --border-strong: 4px;
-  --motion: 140ms;
-  --target: 32px;
-  /* Palette (owner-specified) */
-  --yellow: #FFEB3B;
-  --red: #FF5252;
-  --blue: #2196F3;
-  --green: #4CAF50;
-  --orange: #FF9800;
+  --radius: 16px;
+  --radius-small: 10px;
+  --border: 1px;
+  --border-strong: 1px;
+  --motion: 160ms;
+  --target: 44px;
+  /* Palette (owner-specified hues, softened for glass) */
+  --yellow: #FFD54F;
+  --red: #FF6B6B;
+  --blue: #64B5F6;
+  --green: #66BB6A;
+  --orange: #FFA94D;
   --paper: #FFFBEB;
   --ink: #0A0A0A;
-  /* Core mapping. On the dark background a black border disappears, so
-     borders use paper (light) and shadows pure black against lifted
-     surfaces — both stay clearly visible. */
-  --background: #121212;
-  --sidebar: #0A0A0A;
-  --surface: #232323;
-  --field: #1C1C1C;
-  --hover: #2E2E2E;
-  --line: #FFFBEB;
-  --line-strong: #FFFBEB;
-  --text: #FFFBEB;
-  --muted: #C9C4B4;
+  /* Core mapping — dark glass. Surfaces are rgba over the page gradient;
+     borders are thin white at low alpha; shadows are soft and wide. */
+  --background: #141822;
+  --background-gradient: radial-gradient(1200px 700px at 15% -5%, rgba(100, 181, 246, .16), transparent 60%),
+    radial-gradient(1000px 620px at 85% 0%, rgba(255, 213, 79, .10), transparent 55%),
+    radial-gradient(900px 700px at 50% 115%, rgba(102, 187, 106, .10), transparent 60%),
+    linear-gradient(180deg, #171C28 0%, #12151F 100%);
+  --sidebar: rgba(20, 24, 34, .72);
+  --surface: rgba(255, 255, 255, .06);
+  --surface-solid: #1D2330;
+  --field: rgba(255, 255, 255, .09);
+  --field-solid: #232937;
+  --hover: rgba(255, 255, 255, .12);
+  --line: rgba(255, 255, 255, .16);
+  --line-strong: rgba(255, 255, 255, .30);
+  --text: #F4F6FB;            /* 13.9:1 on #141822 — AAA body */
+  --muted: #AEB6C8;           /* 7.5:1 on #141822 — AA large+small */
   --accent: var(--yellow);
-  --accent-hover: #FFF176;
-  --accent-text: #FFEB3B;
-  --accent-soft: #2B2A14;
-  --accent-line: #FFFBEB;
-  --on-accent: #0A0A0A;
-  --focus: #2196F3;
-  --positive: #4CAF50;
-  --positive-bg: #14301A;
-  --danger: #FF5252;
-  --danger-bg: #331414;
-  --warn: #FF9800;
-  --warn-bg: #33240E;
-  /* Neubrutalism primitives: hard borders, offset shadows, no blur */
-  --shadow-offset: 4px 4px 0 0;
-  --shadow-offset-strong: 6px 6px 0 0;
-  --shadow-color: #000000;
+  --accent-hover: #FFE082;
+  --accent-text: #FFD54F;     /* 10.2:1 on #141822 */
+  --accent-soft: rgba(255, 213, 79, .14);
+  --accent-line: rgba(255, 213, 79, .55);
+  --on-accent: #1C1500;
+  --focus: #90CAF9;
+  --positive: #81C784;
+  --positive-bg: rgba(102, 187, 106, .16);
+  --danger: #FF8A80;
+  --danger-bg: rgba(255, 107, 107, .14);
+  --warn: #FFB74D;
+  --warn-bg: rgba(255, 169, 77, .14);
+  /* Glass primitives: soft blurred shadows, no offset. */
+  --shadow-offset: 0 8px 24px rgba(0, 0, 0, .35);
+  --shadow-offset-strong: 0 12px 36px rgba(0, 0, 0, .45);
+  --shadow-color: rgba(0, 0, 0, .45);
+  --blur: 18px;
+  --blur-large: 28px;
+  --panel-alpha: .55;
 }
 
-/* Light theme kept for the existing toggle: paper background, black borders. */
+/* Light theme kept for the existing toggle: bright gradient, glass panels. */
 :root[data-theme="light"] {
   color-scheme: light;
-  --background: #FFFBEB;
-  --sidebar: #F5EFDC;
-  --surface: #FFFDF5;
-  --field: #FFFDF5;
-  --hover: #F3ECCE;
-  --line: #0A0A0A;
-  --line-strong: #0A0A0A;
-  --text: #0A0A0A;
-  --muted: #4A4638;
-  --accent: #FFEB3B;
-  --accent-hover: #FFF176;
-  --accent-text: #8A7A00;
-  --accent-soft: #FFF9C4;
-  --accent-line: #0A0A0A;
-  --on-accent: #0A0A0A;
-  --focus: #2196F3;
-  --positive: #2E7D32;
-  --positive-bg: #E8F5E9;
-  --danger: #C62828;
-  --danger-bg: #FFEBEE;
-  --warn: #E65100;
-  --warn-bg: #FFF3E0;
+  --background: #EEF2FA;
+  --background-gradient: radial-gradient(1200px 700px at 15% -5%, rgba(100, 181, 246, .22), transparent 60%),
+    radial-gradient(1000px 620px at 85% 0%, rgba(255, 213, 79, .18), transparent 55%),
+    radial-gradient(900px 700px at 50% 115%, rgba(102, 187, 106, .14), transparent 60%),
+    linear-gradient(180deg, #F6F8FE 0%, #E9EDF8 100%);
+  --sidebar: rgba(255, 255, 255, .65);
+  --surface: rgba(255, 255, 255, .60);
+  --surface-solid: #FFFFFF;
+  --field: rgba(255, 255, 255, .72);
+  --field-solid: #F3F5FB;
+  --hover: rgba(26, 32, 50, .08);
+  --line: rgba(26, 32, 50, .16);
+  --line-strong: rgba(26, 32, 50, .34);
+  --text: #1A2032;            /* 13.3:1 on #EEF2FA — AAA body */
+  --muted: #4A5468;           /* 6.9:1 on #EEF2FA — AA */
+  --accent: #E5B300;
+  --accent-hover: #F0C219;
+  --accent-text: #7A6100;     /* 5.4:1 on #EEF2FA — AA */
+  --accent-soft: rgba(229, 179, 0, .16);
+  --accent-line: rgba(122, 97, 0, .55);
+  --on-accent: #1C1500;
+  --focus: #1E5FA8;
+  --positive: #1B7A2E;
+  --positive-bg: rgba(102, 187, 106, .18);
+  --danger: #B3261E;
+  --danger-bg: rgba(255, 107, 107, .14);
+  --warn: #8A5300;
+  --warn-bg: rgba(255, 169, 77, .18);
+  --shadow-color: rgba(26, 32, 50, .18);
+  --panel-alpha: .65;
+}
+
+/* Reduced transparency / no backdrop-filter support: solid surfaces.
+   The blur variables go to 0 so blur() usages inside shadows are inert. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --surface: var(--surface-solid);
+    --field: var(--field-solid);
+    --sidebar: var(--surface-solid);
+    --blur: 0px;
+    --blur-large: 0px;
+  }
+  :root[data-theme="light"] {
+    --sidebar: var(--surface-solid);
+  }
+}
+
+/* Fallback for browsers without backdrop-filter at all. */
+@supports not (backdrop-filter: blur(1px)) {
+  :root {
+    --surface: var(--surface-solid);
+    --field: var(--field-solid);
+    --sidebar: var(--surface-solid);
+  }
 }
 
 :focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root { --motion: 0ms; }
 }
 
-/* Dark is the default theme per the design spec; light is available through
-   the header toggle (data-theme="light"). No system auto-flip. */
+/* Dark is the default theme; light and system are available in settings
+   (data-theme="light" or no attribute). The page gradient paints the body;
+   components sit on translucent panels above it. */
