@@ -1,0 +1,11 @@
+{
+  "appId": "app.omniconvert.mobile",
+  "appName": "OmniConvert",
+  "webDir": ".build/web",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
