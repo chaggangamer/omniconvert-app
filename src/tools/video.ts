@@ -21,7 +21,7 @@ export async function videoSupported(): Promise<boolean> {
 }
 
 /** True when AAC encoding through AudioEncoder is available. */
-export async function aacSupported(): Promise<boolean> {
+async function aacSupported(): Promise<boolean> {
   if (typeof AudioEncoder === "undefined" || typeof AudioData === "undefined") return false;
   try {
     const support = await AudioEncoder.isConfigSupported({ codec: "mp4a.40.2", sampleRate: 48000, numberOfChannels: 2, bitrate: 128_000 });
@@ -36,7 +36,7 @@ export async function aacSupported(): Promise<boolean> {
  * Returns null when the browser cannot encode AAC; throws nothing — the
  * caller decides how to degrade. Offset/limit follow the video window.
  */
-export async function encodeAudioAac(
+async function encodeAudioAac(
   file: File, start: number, seconds: number, signal: AbortSignal,
 ): Promise<{ chunk: unknown; meta: unknown }[] | null> {
   if (!(await aacSupported())) return null;

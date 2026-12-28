@@ -27,7 +27,7 @@
   {
     "name": "mobile: theme toggles",
     "ok": true,
-    "detail": "data-theme=dark"
+    "detail": "data-theme=light"
   },
   {
     "name": "mobile: Hindi applies",
@@ -92,7 +92,7 @@
   {
     "name": "desktop: theme toggles",
     "ok": true,
-    "detail": "data-theme=dark"
+    "detail": "data-theme=light"
   },
   {
     "name": "desktop: Hindi applies",
