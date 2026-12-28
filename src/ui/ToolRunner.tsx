@@ -1,12 +1,13 @@
 // Renders any tool from its definition: fields, run and cancel, progress,
 // output with copy and download, and errors that say what to do next.
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Copy, Download, Play, Square } from "lucide-react";
+import { Copy, Play, Square } from "lucide-react";
 import { pick } from "../strings/index.ts";
-import { formatBytes, memoryBudget, saveBlob } from "../lib/files.ts";
+import { formatBytes, memoryBudget } from "../lib/files.ts";
 import { ToolError, type Field, type Input, type Output, type Tool } from "../tools/types.ts";
 import { Notice, Select } from "./controls.tsx";
 import { CropPreview } from "./CropPreview.tsx";
+import { SaveButton } from "./SaveButton.tsx";
 import { useApp } from "./context.tsx";
 import { useResult } from "../lib/use-result.ts";
 
@@ -259,11 +260,9 @@ export function ToolRunner({ tool, files = [] }: { tool: Tool; files?: File[] })
               <button type="button" className="button button-quiet" onClick={copy}>
                 <Copy size={14} aria-hidden="true" />{copied ? t("tool.copied") : t("tool.copy")}
               </button>
-              <button type="button" className="button button-quiet"
-                onClick={() => saveBlob(new Blob([output.text], { type: output.mime ?? "text/plain;charset=utf-8" }),
-                  output.fileName ?? `${tool.id}.txt`)}>
-                <Download size={14} aria-hidden="true" />{t("tool.download")}
-              </button>
+              <SaveButton size="small"
+                blob={new Blob([output.text], { type: output.mime ?? "text/plain;charset=utf-8" })}
+                fileName={output.fileName ?? `${tool.id}.txt`} />
             </>
           )}
         </div>
@@ -305,9 +304,7 @@ function OutputView({ output, empty, labels }: { output: Output | null; empty: s
         <li key={`${item.fileName}-${index}`}>
           <span className="file-name">{item.fileName}</span>
           <span className="file-size">{formatBytes(item.blob.size)}</span>
-          <button type="button" className="button button-quiet" onClick={() => saveBlob(item.blob, item.fileName)}>
-            <Download size={14} aria-hidden="true" />{labels.download}
-          </button>
+          <SaveButton size="small" blob={item.blob} fileName={item.fileName} />
           {labels.useNext && (
             <button type="button" className="button button-quiet"
               onClick={() => labels.useNext!(new File([item.blob], item.fileName, { type: item.blob.type }))}>

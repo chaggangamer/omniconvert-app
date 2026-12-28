@@ -15,16 +15,5 @@ export function memoryBudget(deviceMemoryGB: number | undefined): number {
   const giga = deviceMemoryGB !== undefined && deviceMemoryGB > 0 ? deviceMemoryGB : 4;
   return Math.max(1, Math.floor(giga / 4)) * 1024 ** 3;
 }
-
-/** Offer a result as a download. Nothing opens on its own. */
-export function saveBlob(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  // Keep the URL alive for browsers that start the download late.
-  setTimeout(() => URL.revokeObjectURL(url), 30_000);
-}
+// Saving moved to lib/save.ts, which returns a real outcome per platform
+// (desktop dialog, Android Documents, web File System Access or Downloads).

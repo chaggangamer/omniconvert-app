@@ -380,3 +380,18 @@ fieldset:disabled .field-input { opacity: .7; }
   box-shadow: none;
   cursor: default;
 }
+
+/* Save flow: spinner while the platform write is in flight, check on
+   success, and the follow-up actions (Open file / Open folder / Share). */
+.save-group { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); min-width: 0; }
+.save-button { min-height: var(--target); }
+.save-small { min-height: 44px; padding: 0 var(--space-3); }
+.save-label { max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.save-spin { animation: save-rotate 900ms linear infinite; color: var(--accent-text); }
+.save-ok { color: var(--positive); }
+.save-fail { color: var(--danger); }
+.save-hint { font-size: var(--text-small); }
+@keyframes save-rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .save-spin { animation: none; }
+}

@@ -280,6 +280,71 @@ fn get_diagnostics(queue: State<'_, Arc<Queue>>) -> Diagnostics {
     }
 }
 
+/// Save bytes from the webview through a native save dialog. Returns the
+/// chosen absolute path, or None when the user cancelled. Success here is a
+/// real file on disk — the UI may show "Saved <name>" only after this.
+#[tauri::command]
+async fn save_file(
+    app: tauri::AppHandle,
+    bytes: Vec<u8>,
+    file_name: String,
+    mime: String,
+) -> Result<Option<String>, String> {
+    use tauri_plugin_dialog::DialogExt;
+    let file_name = sanitize_save_name(&file_name);
+    // blocking_save_file parks its thread; run it off the async runtime.
+    let dialog = tauri::async_runtime::spawn_blocking(move || {
+        app.dialog()
+            .file()
+            .set_file_name(&file_name)
+            .blocking_save_file()
+    })
+    .await
+    .map_err(|error| error.to_string())?;
+    let Some(path) = dialog else {
+        return Ok(None); // dialog closed without a choice
+    };
+    let path = path.into_path().map_err(|error| error.to_string())?;
+    std::fs::write(&path, &bytes).map_err(|error| format!("could not write the file: {}", error))?;
+    Ok(Some(path.to_string_lossy().into_owned()))
+}
+
+fn sanitize_save_name(name: &str) -> String {
+    let cleaned: String = name
+        .chars()
+        .map(|c| if matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|') { '_' } else { c })
+        .collect();
+    let trimmed = cleaned.trim();
+    if trimmed.is_empty() { "output.bin".into() } else { trimmed.to_string() }
+}
+
+/// Open a file saved through save_file, or its containing folder, with the
+/// system default handler. Absolute + existing keeps arbitrary paths out.
+#[tauri::command]
+async fn open_saved(
+    app: tauri::AppHandle,
+    kind: String,
+    path: String,
+) -> Result<(), String> {
+    let path = std::path::PathBuf::from(&path);
+    if !path.is_absolute() || !path.exists() {
+        return Err("that file is not on this disk anymore".into());
+    }
+    match kind.as_str() {
+        "file" => app
+            .opener()
+            .open_path(path.to_string_lossy().into_owned(), None::<&str>)
+            .map_err(|error| error.to_string()),
+        "folder" => {
+            let dir = path.parent().ok_or("the file has no folder")?;
+            app.opener()
+                .open_path(dir.to_string_lossy().into_owned(), None::<&str>)
+                .map_err(|error| error.to_string())
+        }
+        other => Err(format!("unknown open kind '{}'", other)),
+    }
+}
+
 pub fn run() -> Result<(), tauri::Error> {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -331,6 +396,8 @@ pub fn run() -> Result<(), tauri::Error> {
             watch_rule,
             save_watch,
             open_result,
+            save_file,
+            open_saved,
             result_thumbnail,
             preview_media,
             get_diagnostics
