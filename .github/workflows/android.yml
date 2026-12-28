@@ -45,40 +45,70 @@ jobs:
           npm install --no-save @capacitor/cli@6 @capacitor/core@6 @capacitor/android@6
           npx cap add android
           npx cap sync android
-      # A keystore committed to the repo would be a signing-key leak, so the
-      # release APK is signed with a throwaway debug key unless the owner
-      # adds the four ANDROID_* secrets (see README "Sign the Android APK").
-      - name: Decode the release keystore when the owner provided one
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        if: env.ANDROID_KEYSTORE_BASE64 != ''
-        run: echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
-      - name: Write signing properties when the owner provided them
+      # A keystore committed to the repo would be a signing-key leak. When
+      # the owner has added the four ANDROID_* secrets (README "Sign the
+      # Android APK") the APK is signed with that key; otherwise a CI-only
+      # self-signed key is generated so the APK installs at all. An
+      # unsigned APK would be rejected by every Android device.
+      - name: Prepare a signing key (owner secret, or CI-generated)
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        if: env.ANDROID_KEYSTORE_BASE64 != ''
         run: |
-          cat > android/app/keystore.properties <<'EOF'
+          cd android/app
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > upload-keystore.jks
+            cat > keystore.properties <<EOF
           storeFile=upload-keystore.jks
-          storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
-          keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          keyPassword=$ANDROID_KEY_PASSWORD
           EOF
-      - name: Apply the release signing config when present
-        if: hashFiles('android/app/keystore.properties') != ''
+            echo "using the owner's keystore from secrets"
+          else
+            keytool -genkeypair -v -keystore ci-release.jks -storepass omniconvert-ci \
+              -keypass omniconvert-ci -keyalg RSA -keysize 2048 -validity 10000 \
+              -alias omniconvert -dname "CN=OmniConvert CI, OU=CI, O=OmniConvert, C=US"
+            cat > keystore.properties <<EOF
+          storeFile=ci-release.jks
+          storePassword=omniconvert-ci
+          keyAlias=omniconvert
+          keyPassword=omniconvert-ci
+          EOF
+            echo "no secrets found: generated a CI-only key"
+          fi
+      # Wire the properties into the release build type. The replace is
+      # strict: if the Capacitor template changes shape, this fails loudly
+      # instead of silently shipping an unsigned APK.
+      - name: Apply the release signing config
         run: |
           python3 - <<'EOF'
-          import pathlib
+          import pathlib, sys
           gradle = pathlib.Path('android/app/build.gradle')
           text = gradle.read_text()
-          text = text.replace(
-              'buildTypes {',
-              '''apply from: 'keystore.properties'
-          buildTypes {''')
+          marker = 'buildTypes {'
+          assert marker in text, 'capacitor template changed: buildTypes not found'
+          injection = """def keystoreProperties = new Properties()
+          def keystoreFile = rootProject.file("app/keystore.properties")
+          if (keystoreFile.exists()) {
+              keystoreProperties.load(new FileInputStream(keystoreFile))
+          }
+          buildTypes {
+              release {
+                  if (keystoreFile.exists()) {
+                      signingConfig signingConfigs.create("release") {
+                          storeFile file(keystoreProperties["storeFile"])
+                          storePassword keystoreProperties["storePassword"]
+                          keyAlias keystoreProperties["keyAlias"]
+                          keyPassword keystoreProperties["keyPassword"]
+                      }
+                  }
+          """
+          text = text.replace(marker, injection, 1)
           gradle.write_text(text)
+          print("signing config applied")
           EOF
       - name: Build the APK
         run: |
