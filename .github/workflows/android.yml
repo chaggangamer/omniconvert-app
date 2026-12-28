@@ -35,9 +35,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      # The Android SDK exists only here, in CI — never on the owner's PC.
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # The SDK ships preinstalled on ubuntu-latest runners; installing it
+      # again here fails on the retired 'tools' package. Accept the licence
+      # so gradle can pull platform/build-tool packages on demand.
+      - name: Accept Android SDK licences
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
       - name: Add Capacitor and scaffold the Android project
         run: |
           npm install --no-save @capacitor/cli@6 @capacitor/core@6 @capacitor/android@6
