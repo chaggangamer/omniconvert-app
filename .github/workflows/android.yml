@@ -43,8 +43,8 @@ jobs:
       - name: Add Capacitor and scaffold the Android project
         run: |
           npm install --no-save @capacitor/cli@6 @capacitor/core@6 @capacitor/android@6
-          npx cap add android --config capacitor.config.json
-          npx cap sync android --config capacitor.config.json
+          npx cap add android
+          npx cap sync android
       # A keystore committed to the repo would be a signing-key leak, so the
       # release APK is signed with a throwaway debug key unless the owner
       # adds the four ANDROID_* secrets (see README "Sign the Android APK").
