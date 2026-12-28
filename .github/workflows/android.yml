@@ -90,23 +90,34 @@ jobs:
           text = gradle.read_text()
           marker = 'buildTypes {'
           assert marker in text, 'capacitor template changed: buildTypes not found'
-          injection = """def keystoreProperties = new Properties()
-          def keystoreFile = rootProject.file("app/keystore.properties")
-          if (keystoreFile.exists()) {
-              keystoreProperties.load(new FileInputStream(keystoreFile))
-          }
-          buildTypes {
-              release {
-                  if (keystoreFile.exists()) {
-                      signingConfig signingConfigs.create("release") {
-                          storeFile file(keystoreProperties["storeFile"])
-                          storePassword keystoreProperties["storePassword"]
-                          keyAlias keystoreProperties["keyAlias"]
-                          keyPassword keystoreProperties["keyPassword"]
-                      }
-                  }
-          """
-          text = text.replace(marker, injection, 1)
+          lines = [
+              'def keystorePropsFile = rootProject.file("app/keystore.properties")',
+              'def keystoreProperties = new Properties()',
+              'if (keystorePropsFile.exists()) {',
+              '    keystoreProperties.load(new FileInputStream(keystorePropsFile))',
+              '}',
+              'signingConfigs {',
+              '    release {',
+              '        if (keystorePropsFile.exists()) {',
+              '            storeFile file(keystoreProperties["storeFile"])',
+              '            storePassword keystoreProperties["storePassword"]',
+              '            keyAlias keystoreProperties["keyAlias"]',
+              '            keyPassword keystoreProperties["keyPassword"]',
+              '        }',
+              '    }',
+              '}',
+          ]
+          text = text.replace(marker, chr(10).join(lines) + chr(10) + marker, 1)
+          # Insert the wiring right after the release build type opens,
+          # matched from buildTypes onward so the injected signingConfigs
+          # block above is never touched.
+          anchor = text.index(marker)          # position of buildTypes {
+          window = text[anchor:]
+          rel = window.index('release {')      # first release inside buildTypes
+          insert_at = anchor + rel + len('release {')
+          text = (text[:insert_at]
+                  + chr(10) + ' ' * 12 + 'signingConfig signingConfigs.release'
+                  + text[insert_at:])
           gradle.write_text(text)
           print("signing config applied")
           EOF
