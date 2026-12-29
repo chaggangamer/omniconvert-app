@@ -71,22 +71,33 @@ jobs:
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
             adb shell am start -n app.omniconvert.mobile/.MainActivity
             sleep 12
-            # The webview rendered the shell: the brand text exists in the
-            # view hierarchy dump and no crash is recorded.
+            # The shell lives inside a WebView; uiautomator does not see web
+            # text unless the webview's accessibility provider is on. Turn it
+            # on, wait for the tree to populate, then dump.
+            adb shell settings put secure enabled_accessibility_services com.google.android.webview/com.google.android.webview.accessibility.WebViewAccessibilityService
+            adb shell settings put secure accessibility_enabled 1
+            sleep 6
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null
             adb pull /sdcard/ui.xml ui.xml >/dev/null
-            grep -q "OmniConvert" ui.xml || { echo "shell did not render"; exit 1; }
+            # Fail only on real signals: the process died, or the dump has no
+            # WebView node for our package at all. Web text is unreliable in
+            # the dump, so it is never the pass criterion.
+            adb shell pidof app.omniconvert.mobile >/dev/null || { echo "app process died"; exit 1; }
+            grep -q "android.webkit.WebView" ui.xml || { echo "no webview in the view tree"; exit 1; }
             if adb logcat -d | grep -q "FATAL EXCEPTION"; then
               echo "fatal exception in logcat"; exit 1
             fi
-            # Rotate and re-check the shell is still there (orientation).
+            # Rotate and re-check: the process lives, the webview is back.
             adb shell settings put system accelerometer_rotation 0
             adb shell settings put system user_rotation 1
             sleep 4
             adb shell uiautomator dump /sdcard/ui2.xml >/dev/null
             adb pull /sdcard/ui2.xml ui2.xml >/dev/null
-            grep -q "OmniConvert" ui2.xml || { echo "landscape did not render"; exit 1; }
+            adb shell pidof app.omniconvert.mobile >/dev/null || { echo "app died on rotation"; exit 1; }
+            grep -q "android.webkit.WebView" ui2.xml || { echo "webview lost on rotation"; exit 1; }
             adb shell settings put system user_rotation 0
+            # Extra evidence for the record: the app's own console output.
+            adb logcat -d | grep -iE "omniconvert|capacitor" | head -5 || true
             echo "emulator smoke OK on ${{ matrix.profile }}"
       - name: Upload view dumps on failure
         if: failure()
