@@ -1,5 +1,8 @@
 <h1><img src="brand/logo-horizontal.svg" width="420" alt="OmniConvert" /></h1>
 
+> **Beta.** Development is paused while I am busy with exams. I will continue afterwards. More is coming soon.
+> On Android 10 and older, saving files may not work yet.
+
 A local-first toolbox for everyday file tasks. Everything runs on your device:
 nothing is uploaded, ever. Works in the browser (including offline), on Windows,
 and on Android. MIT licensed.
