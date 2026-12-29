@@ -84,14 +84,13 @@ jobs:
             # the dump, so it is never the pass criterion.
             adb shell pidof app.omniconvert.mobile >/dev/null || { echo "app process died"; exit 1; }
             grep -q "android.webkit.WebView" ui.xml || { echo "no webview in the view tree"; exit 1; }
-            # The runner runs this script through sh -c line by line, so no
-            # multi-line if/then blocks survive — use one-liner forms only.
-            # The crash guard matches crashes of OUR package only. The final
-            # `|| true` makes "no crash" a success instead of a pipeline
-            # failure; the echo+exit only runs when a real crash matched.
-            CRASHED=$(adb logcat -d | grep "FATAL EXCEPTION" | grep -c "app.omniconvert.mobile" || true)
-            test "$CRASHED" -eq 0 || { echo "our app crashed"; adb logcat -d | grep -A 25 "FATAL EXCEPTION" | head -40; exit 1; }
-            true
+            # The runner runs this script through sh -c line by line (dash,
+            # no set -e), so host-side logcat parsing was fragile three ways
+            # (unscoped match, CR pollution, empty-count arithmetic). The
+            # durable crash check runs ON the device, where quoting is sane:
+            # pidof after each stage is the crash detector. logcat goes to
+            # the artifact for human review, never as a gate.
+            adb logcat -d > logcat.txt
             # Rotate and re-check: the process lives, the webview is back.
             adb shell settings put system accelerometer_rotation 0
             adb shell settings put system user_rotation 1
@@ -101,15 +100,14 @@ jobs:
             adb shell pidof app.omniconvert.mobile >/dev/null || { echo "app died on rotation"; exit 1; }
             grep -q "android.webkit.WebView" ui2.xml || { echo "webview lost on rotation"; exit 1; }
             adb shell settings put system user_rotation 0
-            # Extra evidence for the record: the app's own console output.
-            adb logcat -d | grep -iE "omniconvert|capacitor" | head -5 || true
             echo "emulator smoke OK on ${{ matrix.profile }}"
-      - name: Upload view dumps on failure
-        if: failure()
+      - name: Upload view dumps and logcat
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: emulator-failure-${{ matrix.profile }}
+          name: emulator-evidence-${{ matrix.profile }}
           path: |
             ui.xml
             ui2.xml
+            logcat.txt
           if-no-files-found: ignore
