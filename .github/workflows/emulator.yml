@@ -86,9 +86,11 @@ jobs:
             grep -q "android.webkit.WebView" ui.xml || { echo "no webview in the view tree"; exit 1; }
             # The runner runs this script through sh -c line by line, so no
             # multi-line if/then blocks survive — use one-liner forms only.
-            # The crash guard matches crashes of OUR package only (Android-
-            # Runtime fatal log lines always end with the process name).
-            adb logcat -d | grep "FATAL EXCEPTION" | grep -q "app.omniconvert.mobile" && { echo "our app crashed"; adb logcat -d | grep -A 25 "FATAL EXCEPTION" | head -40; exit 1; }
+            # The crash guard matches crashes of OUR package only. The final
+            # `|| true` makes "no crash" a success instead of a pipeline
+            # failure; the echo+exit only runs when a real crash matched.
+            CRASHED=$(adb logcat -d | grep "FATAL EXCEPTION" | grep -c "app.omniconvert.mobile" || true)
+            test "$CRASHED" -eq 0 || { echo "our app crashed"; adb logcat -d | grep -A 25 "FATAL EXCEPTION" | head -40; exit 1; }
             true
             # Rotate and re-check: the process lives, the webview is back.
             adb shell settings put system accelerometer_rotation 0
