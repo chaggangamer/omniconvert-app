@@ -84,9 +84,10 @@ jobs:
             # the dump, so it is never the pass criterion.
             adb shell pidof app.omniconvert.mobile >/dev/null || { echo "app process died"; exit 1; }
             grep -q "android.webkit.WebView" ui.xml || { echo "no webview in the view tree"; exit 1; }
-            if adb logcat -d | grep -q "FATAL EXCEPTION"; then
-              echo "fatal exception in logcat"; exit 1
-            fi
+            # The runner runs this script through sh -c line by line, so no
+            # multi-line if/then blocks survive — use one-liner forms only.
+            adb logcat -d | grep -q "FATAL EXCEPTION" && { echo "fatal exception in logcat"; exit 1; }
+            true
             # Rotate and re-check: the process lives, the webview is back.
             adb shell settings put system accelerometer_rotation 0
             adb shell settings put system user_rotation 1
